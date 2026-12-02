@@ -2372,7 +2372,7 @@ SPLAT_NORMAL:;
 
 			if(callee->signature->is_macro_body)
 			{
-				RETURN_SEMA_FUNC_ERROR(callee->definition, arg, "Named arguments are not supported for body parameters.", param->name);
+				RETURN_SEMA_FUNC_ERROR(callee->definition, arg, "Named arguments are not supported for body parameters.");
 			}
 
 			// 8d. We might actually be finding the typed vararg at the end,
@@ -3224,7 +3224,8 @@ static inline bool sema_analyse_macro_body_params(SemaContext *context, Decl *de
 		Decl *body_arg = body_params[j];
 
 		// Check type mismatch
-		if(body_param) {
+		if(body_param)
+		{
 			VarDeclKind kind_of_expected = body_param->var.kind;
 			if (kind_of_expected != body_arg->var.kind)
 			{
@@ -3707,6 +3708,15 @@ static bool sema_call_analyse_body_expansion(SemaContext *macro_context, Expr *c
 		PRINT_ERROR_AT(call, "Nested expansion is not possible.");
 		return false;
 	}
+	
+	// Theoretically we could support named arguments, but that's unnecessary.
+	int expressions = vec_size(call_expr->arguments);
+	Decl **body_parameters = body_decl->body_params;
+	if (expressions != vec_size(body_parameters))
+	{
+		PRINT_ERROR_AT(call, "Expected %d parameter(s) to %s.", vec_size(body_parameters), body_decl->name);
+		return false;
+	}
 
 	Decl **params = macro_context->yield_params;
 	Signature callee_signature = {
@@ -3727,11 +3737,6 @@ static bool sema_call_analyse_body_expansion(SemaContext *macro_context, Expr *c
 
 	bool has_optional_arg = false;
 	if (!sema_call_evaluate_arguments(macro_context, &callee, call, &has_optional_arg, no_match_ref)) return false;
-	if (has_optional_arg)
-	{
-		sema_error_at(macro_context, call->loc, "Optional arguments are not permitted in a body invocation.");
-		return false;
-	}
 
 	Expr **args = call_expr->arguments;
 
@@ -3740,13 +3745,21 @@ static bool sema_call_analyse_body_expansion(SemaContext *macro_context, Expr *c
 	for (int i = 0; i < arg_count; i++)
 	{
 		Decl *param = params[i];
+		Expr* expr = args[i];
+
+		if (IS_OPTIONAL(expr))
+		{
+			sema_error_at(macro_context, expr->loc, "Optional arguments are not permitted in a body invocation.");
+			return false;
+		}
+
 		switch (param->var.kind)
 		{
 			case VARDECL_PARAM_EXPR:
 			case VARDECL_PARAM_CT:
 			case VARDECL_PARAM_CT_TYPE:
-				param->var.init_expr = args[i];
-				args[i] = NULL;
+				param->var.init_expr = expr;
+				expr = NULL;
 				break;
 			default:
 				break;

@@ -4867,49 +4867,49 @@ static bool sema_analyse_macro_method(SemaContext *context, Decl *decl)
 	return true;
 }
 
-INLINE bool sema_analyse_macro_body(SemaContext *context, Decl **body_parameters)
-{
-	int body_param_count = vec_size(body_parameters);
-	for (int i = 0; i < body_param_count; i++)
-	{
-		ASSERT(body_parameters);
-		Decl *param = body_parameters[i];
-		ASSERT(param);
-		param->resolve_status = RESOLVE_RUNNING;
-		ASSERT(param->decl_kind == DECL_VAR);
-		TypeInfo *type_info = type_infoptrzero(param->var.type_info);
-		VarDeclKind kind = param->var.kind;
-		if (param->var.init_expr)
-		{
-			RETURN_SEMA_ERROR(param->var.init_expr, "Body parameters cannot use default values.");
-		}
-		if (param->var.self_addr) RETURN_SEMA_ERROR(param, "Body parameters cannot be '&' parameters.");
-		switch (kind)
-		{
-			case VARDECL_PARAM:
-			case VARDECL_PARAM_EXPR:
-			case VARDECL_PARAM_CT:
-			case VARDECL_PARAM_CT_TYPE:
-				if (!type_info) break;
-				if (!sema_resolve_type_info(context, type_info, RESOLVE_TYPE_DEFAULT)) return false;
-				break;
-			case VARDECL_CONST:
-			case VARDECL_GLOBAL:
-			case VARDECL_LOCAL:
-			case VARDECL_MEMBER:
-			case VARDECL_BITMEMBER:
-			case VARDECL_LOCAL_CT:
-			case VARDECL_LOCAL_CT_TYPE:
-			case VARDECL_UNWRAPPED:
-			case VARDECL_REWRAPPED:
-			case VARDECL_ERASE:
-				UNREACHABLE
-		}
-		if (!sema_check_param_uniqueness_and_type(context, body_parameters, param, i)) return false;
-		param->resolve_status = RESOLVE_DONE;
-	}
-	return true;
-}
+// INLINE bool sema_analyse_macro_body(SemaContext *context, Decl **body_parameters)
+// {
+// 	int body_param_count = vec_size(body_parameters);
+// 	for (int i = 0; i < body_param_count; i++)
+// 	{
+// 		ASSERT(body_parameters);
+// 		Decl *param = body_parameters[i];
+// 		ASSERT(param);
+// 		param->resolve_status = RESOLVE_RUNNING;
+// 		ASSERT(param->decl_kind == DECL_VAR);
+// 		TypeInfo *type_info = type_infoptrzero(param->var.type_info);
+// 		VarDeclKind kind = param->var.kind;
+// 		if (param->var.init_expr)
+// 		{
+// 			RETURN_SEMA_ERROR(param->var.init_expr, "Body parameters cannot use default values.");
+// 		}
+// 		if (param->var.self_addr) RETURN_SEMA_ERROR(param, "Body parameters cannot be '&' parameters.");
+// 		switch (kind)
+// 		{
+// 			case VARDECL_PARAM:
+// 			case VARDECL_PARAM_EXPR:
+// 			case VARDECL_PARAM_CT:
+// 			case VARDECL_PARAM_CT_TYPE:
+// 				if (!type_info) break;
+// 				if (!sema_resolve_type_info(context, type_info, RESOLVE_TYPE_DEFAULT)) return false;
+// 				break;
+// 			case VARDECL_CONST:
+// 			case VARDECL_GLOBAL:
+// 			case VARDECL_LOCAL:
+// 			case VARDECL_MEMBER:
+// 			case VARDECL_BITMEMBER:
+// 			case VARDECL_LOCAL_CT:
+// 			case VARDECL_LOCAL_CT_TYPE:
+// 			case VARDECL_UNWRAPPED:
+// 			case VARDECL_REWRAPPED:
+// 			case VARDECL_ERASE:
+// 				UNREACHABLE
+// 		}
+// 		if (!sema_check_param_uniqueness_and_type(context, body_parameters, param, i)) return false;
+// 		param->resolve_status = RESOLVE_DONE;
+// 	}
+// 	return true;
+// }
 
 static inline bool sema_check_body_const(SemaContext *context, Ast *body)
 {
